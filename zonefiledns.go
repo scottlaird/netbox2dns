@@ -30,7 +30,7 @@ func NewZoneFileDNS(ctx context.Context, cz *ConfigZone) (*ZoneFileDNS, error) {
 // ImportZone reads DNS entries from a zone file on disk (as specified
 // as part of the zone config in the netbox2dns config file) and
 // populates the ZoneFileDNS with them.
-func (zfd *ZoneFileDNS) ImportZone(cz *ConfigZone) (*Zone, error) {
+func (zfd *ZoneFileDNS) ImportZone(_ context.Context, cz *ConfigZone) (*Zone, error) {
 	zone := &Zone{
 		Name:          cz.Name,
 		Filename:      cz.Filename,

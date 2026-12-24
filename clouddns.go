@@ -16,14 +16,13 @@ import (
 // methods for fetching existing DNS entries, adding new entries, or
 // deleting old entries.
 type CloudDNS struct {
-	ctx  context.Context
 	rrss *dns.ResourceRecordSetsService
 }
 
 // NewCloudDNS creates a new CloudDNS.  Any opts are passed to the
 // underlying Google API client.
 func NewCloudDNS(ctx context.Context, cz *ConfigZone, opts ...option.ClientOption) (*CloudDNS, error) {
-	cd := &CloudDNS{ctx: ctx}
+	cd := &CloudDNS{}
 
 	dnsService, err := dns.NewService(ctx, opts...)
 	if err != nil {
@@ -35,7 +34,7 @@ func NewCloudDNS(ctx context.Context, cz *ConfigZone, opts ...option.ClientOptio
 }
 
 // ImportZone imports all entries from the specified Google Cloud DNS zone.
-func (cd *CloudDNS) ImportZone(cfg *ConfigZone) (*Zone, error) {
+func (cd *CloudDNS) ImportZone(ctx context.Context, cfg *ConfigZone) (*Zone, error) {
 	zone := &Zone{
 		Name:          cfg.Name,
 		ZoneName:      cfg.ZoneName,
@@ -46,7 +45,7 @@ func (cd *CloudDNS) ImportZone(cfg *ConfigZone) (*Zone, error) {
 	}
 
 	// Cloud DNS returns at most 1000 record sets per page.
-	err := cd.rrss.List(zone.Project, cfg.ZoneName).Pages(cd.ctx, func(page *dns.ResourceRecordSetsListResponse) error {
+	err := cd.rrss.List(zone.Project, cfg.ZoneName).Pages(ctx, func(page *dns.ResourceRecordSetsListResponse) error {
 		for _, r := range page.Rrsets {
 			zone.AddRecord(&Record{
 				Name:    r.Name,

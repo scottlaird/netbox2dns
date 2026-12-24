@@ -68,12 +68,13 @@ func TestCloudDNSImportZone(t *testing.T) {
 			}))
 			defer srv.Close()
 
-			cd, err := NewCloudDNS(context.Background(), &ConfigZone{}, option.WithEndpoint(srv.URL), option.WithoutAuthentication())
+			ctx := context.Background()
+			cd, err := NewCloudDNS(ctx, &ConfigZone{}, option.WithEndpoint(srv.URL), option.WithoutAuthentication())
 			if err != nil {
 				t.Fatalf("NewCloudDNS() returned error: %v", err)
 			}
 
-			zone, err := cd.ImportZone(&ConfigZone{Name: "example.com", ZoneName: "example-com", Project: "p"})
+			zone, err := cd.ImportZone(ctx, &ConfigZone{Name: "example.com", ZoneName: "example-com", Project: "p"})
 			if (err != nil) != tc.wantErr {
 				t.Fatalf("ImportZone() error = %v, wantErr %v", err, tc.wantErr)
 			}
