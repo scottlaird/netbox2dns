@@ -9,7 +9,7 @@ require (
 	github.com/go-openapi/runtime v0.36.0
 	github.com/golang/glog v1.2.5
 	github.com/netbox-community/go-netbox/v3 v3.4.5
-	github.com/scottlaird/netboxlib v1.2.0
+	github.com/scottlaird/netboxlib v1.2.1
 	github.com/shuLhan/share v0.53.1
 	google.golang.org/api v0.319.0
 )

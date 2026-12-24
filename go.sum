@@ -122,8 +122,8 @@ github.com/protocolbuffers/txtpbfmt v0.0.0-20261013103202-7c8a61a7a736 h1:hlnzWm
 github.com/protocolbuffers/txtpbfmt v0.0.0-20261013103202-7c8a61a7a736/go.mod h1:JSbkp0BviKovYYt9XunS95M3mLPibE9bGg+Y95DsEEY=
 github.com/rogpeppe/go-internal v1.16.1-0.20261005065351-38c169d642f5 h1:wBMAx3CQaXGVrB1qr0Pc9xxS57RR2AE3KSQlSz9Q5A0=
 github.com/rogpeppe/go-internal v1.16.1-0.20261005065351-38c169d642f5/go.mod h1:DrUVZyrJU+txYW5/1kwtXQSMFio52ZOxX7yM1VHvnxs=
-github.com/scottlaird/netboxlib v1.2.0 h1:WM+SiA1rHfEr/kG79FiT0cqhf8eqdkFrTYg4v/Kwobo=
-github.com/scottlaird/netboxlib v1.2.0/go.mod h1:M9fXi8VJ97I24ORzQgiZ4too7t/29DpBQFfoPbm/C6M=
+github.com/scottlaird/netboxlib v1.2.1 h1:5zTuj3OaEaKE2dbb7dLvNMZeZLHahMZqATm65/v0ADk=
+github.com/scottlaird/netboxlib v1.2.1/go.mod h1:vGp/olkdAlJuq/cZvWEvk+cGlLEz5OkqG9dCDr7f8oA=
 github.com/shuLhan/share v0.53.1 h1:4IEuS5TNVhSBO2f10aZKQPGbb1ZT6RGOel1AifXWNl0=
 github.com/shuLhan/share v0.53.1/go.mod h1:syWAwvXj4SLUSGYwkZ6akcIbzpp+450TWhwVWdzEfGY=
 github.com/stretchr/testify v1.12.1 h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWDWE=
