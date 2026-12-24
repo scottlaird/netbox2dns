@@ -47,8 +47,17 @@ func (zfd *ZoneFileDNS) ImportZone(_ context.Context, cz *ConfigZone) (*Zone, er
 				TTL:  int64(entry.TTL),
 			}
 
-			s := entry.Value.(string)
-			r.Rrdatas = []string{strings.TrimRight(s, ".") + "."}
+			// Only types whose value isn't a plain string, such
+			// as MX and SRV, fail here.  netbox2dns doesn't
+			// manage those, and Save writes them back unchanged.
+			s, ok := entry.Value.(string)
+			if !ok {
+				continue
+			}
+			if r.Type != "A" && r.Type != "AAAA" {
+				s = strings.TrimRight(s, ".") + "."
+			}
+			r.Rrdatas = []string{s}
 
 			zone.AddRecord(&r)
 		}
@@ -58,16 +67,17 @@ func (zfd *ZoneFileDNS) ImportZone(_ context.Context, cz *ConfigZone) (*Zone, er
 }
 
 // rrsFromRecord creates DNS ResourceRecords from a netbox2dns Record,
-// one for each of its values.
+// one for each of its values.  Names keep their final dot, because
+// without it they're relative to the zone.
 func (zfd *ZoneFileDNS) rrsFromRecord(r *Record) []*dns.ResourceRecord {
 	var rrs []*dns.ResourceRecord
 	for _, d := range r.Rrdatas {
 		rrs = append(rrs, &dns.ResourceRecord{
-			Name:  r.NameNoDot(),
+			Name:  r.Name,
 			Type:  dns.RecordTypes[r.Type],
 			Class: dns.RecordClassIN,
 			TTL:   uint32(r.TTL),
-			Value: strings.TrimRight(d, "."),
+			Value: d,
 		})
 	}
 	return rrs
