@@ -57,38 +57,40 @@ func (zfd *ZoneFileDNS) ImportZone(_ context.Context, cz *ConfigZone) (*Zone, er
 	return zone, nil
 }
 
-// rrFromRecord creates a DNS ResourceRecord from a netbox2dns Record.
-func (zfd *ZoneFileDNS) rrFromRecord(cz *ConfigZone, r *Record) *dns.ResourceRecord {
-	return &dns.ResourceRecord{
-		Name:  r.NameNoDot(),
-		Type:  dns.RecordTypes[r.Type],
-		Class: dns.RecordClassIN,
-		TTL:   uint32(r.TTL),
-		Value: r.RrdataNoDot(),
+// rrsFromRecord creates DNS ResourceRecords from a netbox2dns Record,
+// one for each of its values.
+func (zfd *ZoneFileDNS) rrsFromRecord(r *Record) []*dns.ResourceRecord {
+	var rrs []*dns.ResourceRecord
+	for _, d := range r.Rrdatas {
+		rrs = append(rrs, &dns.ResourceRecord{
+			Name:  r.NameNoDot(),
+			Type:  dns.RecordTypes[r.Type],
+			Class: dns.RecordClassIN,
+			TTL:   uint32(r.TTL),
+			Value: strings.TrimRight(d, "."),
+		})
 	}
+	return rrs
 }
 
 // WriteRecord writes a Record to the zonefile behind the ZoneFileDNS.
 // Note that this won't actually be written until 'Save()' is called.
 func (zfd *ZoneFileDNS) WriteRecord(cz *ConfigZone, r *Record) error {
-	entry := zfd.rrFromRecord(cz, r)
-
-	err := zfd.zone.Add(entry)
-	if err != nil {
-		return err
+	for _, rr := range zfd.rrsFromRecord(r) {
+		if err := zfd.zone.Add(rr); err != nil {
+			return err
+		}
 	}
-
 	return nil
 }
 
 // RemoveRecord removes a Record from the zonefile behind the ZoneFileDNS.
 // Note that this won't actually be written until 'Save()' is called.
 func (zfd *ZoneFileDNS) RemoveRecord(cz *ConfigZone, r *Record) error {
-	entry := zfd.rrFromRecord(cz, r)
-
-	err := zfd.zone.Remove(entry)
-	if err != nil {
-		return err
+	for _, rr := range zfd.rrsFromRecord(r) {
+		if err := zfd.zone.Remove(rr); err != nil {
+			return err
+		}
 	}
 	return nil
 }
