@@ -119,7 +119,7 @@ func ParseConfig(filename string) (*Config, error) {
 			return nil, err
 		}
 	} else {
-		return nil, fmt.Errorf("Unknown config format for %q", filename)
+		return nil, fmt.Errorf("unknown config format for %q", filename)
 	}
 
 	// Compile "config.cue"

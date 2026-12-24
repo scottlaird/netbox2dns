@@ -26,7 +26,7 @@ func NewDNSProvider(ctx context.Context, cz *ConfigZone) (DNSProvider, error) {
 	case "zonefile":
 		return NewZoneFileDNS(ctx, cz)
 	default:
-		return nil, fmt.Errorf("Unknown DNS provider type %q", cz.ZoneType)
+		return nil, fmt.Errorf("unknown DNS provider type %q", cz.ZoneType)
 	}
 }
 
@@ -38,11 +38,11 @@ func ImportZones(ctx context.Context, cfg *Config) (*Zones, error) {
 	for _, cz := range cfg.ZoneMap {
 		provider, err := NewDNSProvider(ctx, cz)
 		if err != nil {
-			return nil, fmt.Errorf("Unable to get provider for zone %q: %v", cz.Name, err)
+			return nil, fmt.Errorf("unable to get provider for zone %q: %v", cz.Name, err)
 		}
 		zone, err := provider.ImportZone(ctx, cz)
 		if err != nil {
-			return nil, fmt.Errorf("Unable to get import zone: %v", err)
+			return nil, fmt.Errorf("unable to get import zone: %v", err)
 		}
 
 		zones.AddZone(zone)
@@ -92,7 +92,7 @@ func incrementSerialFixedDate(cz *ConfigZone, serial uint32, today string) (uint
 			newserial, _ := strconv.ParseUint(today, 10, 32)
 			newserial *= 100
 			if uint32(newserial) <= serial {
-				return 0, fmt.Errorf("Can't figure out serial format; current value of %d is greater than proposed new value of %d", serial, newserial)
+				return 0, fmt.Errorf("can't figure out serial format; current value of %d is greater than proposed new value of %d", serial, newserial)
 			}
 			serial = uint32(newserial)
 		}

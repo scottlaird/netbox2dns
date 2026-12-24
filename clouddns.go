@@ -26,7 +26,7 @@ func NewCloudDNS(ctx context.Context, cz *ConfigZone, opts ...option.ClientOptio
 
 	dnsService, err := dns.NewService(ctx, opts...)
 	if err != nil {
-		return nil, fmt.Errorf("Unable to connect to DNS: %v", err)
+		return nil, fmt.Errorf("unable to connect to DNS: %v", err)
 	}
 	cd.rrss = dns.NewResourceRecordSetsService(dnsService)
 
@@ -57,7 +57,7 @@ func (cd *CloudDNS) ImportZone(ctx context.Context, cfg *ConfigZone) (*Zone, err
 		return nil
 	})
 	if err != nil {
-		return nil, fmt.Errorf("Unable to get zone: %v", err)
+		return nil, fmt.Errorf("unable to get zone: %v", err)
 	}
 
 	return zone, nil
