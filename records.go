@@ -1,10 +1,13 @@
 package netbox2dns
 
 import (
+	"fmt"
+	"slices"
 	"strings"
 )
 
 // Record describes a DNS record, like 'foo.example.com IN AAAA 1:2::3:4'.
+// It holds every value for its name and type.
 type Record struct {
 	Name    string
 	Type    string
@@ -17,7 +20,9 @@ func (r *Record) NameNoDot() string {
 	return strings.TrimRight(r.Name, ".")
 }
 
-// RrdataNoDot returns the Rrdata for a record, with no trailing dor.
-func (r *Record) RrdataNoDot() string {
-	return strings.TrimRight(r.Rrdatas[0], ".")
+// key returns a string that is the same for any two records that
+// would be identical in DNS.  The order of Rrdatas isn't significant.
+func (r *Record) key() string {
+	rrdatas := slices.Sorted(slices.Values(r.Rrdatas))
+	return fmt.Sprintf("%s %s %d %q", r.Name, r.Type, r.TTL, rrdatas)
 }

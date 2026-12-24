@@ -3,6 +3,7 @@ package netbox2dns
 import (
 	"fmt"
 	"net/netip"
+	"slices"
 	"sort"
 	"strings"
 
@@ -129,9 +130,23 @@ type Zone struct {
 
 // AddRecord adds a single record to this zone.  It does not check
 // that this is the correct zone for the record.
+//
+// DNS allows one record set per name and type, so if the zone already
+// has one then r's values are merged into it, and it keeps its TTL.
 func (z *Zone) AddRecord(r *Record) {
 	if r.TTL == 0 {
 		r.TTL = z.TTL
+	}
+	for _, old := range z.Records[r.Name] {
+		if old.Type != r.Type {
+			continue
+		}
+		for _, d := range r.Rrdatas {
+			if !slices.Contains(old.Rrdatas, d) {
+				old.Rrdatas = append(old.Rrdatas, d)
+			}
+		}
+		return
 	}
 	z.Records[r.Name] = append(z.Records[r.Name], r)
 }
@@ -198,11 +213,11 @@ func CompareRecordSets(older []*Record, newer []*Record, zd *ZoneDelta) {
 	n := make([]string, len(newer))
 
 	for i, r := range older {
-		o[i] = fmt.Sprintf("%+v", r)
+		o[i] = r.key()
 	}
 
 	for i, r := range newer {
-		n[i] = fmt.Sprintf("%+v", r)
+		n[i] = r.key()
 	}
 
 	// Now, let's start by removing duplicates.  These sets should
