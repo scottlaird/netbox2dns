@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"google.golang.org/api/dns/v1"
+	"google.golang.org/api/option"
 )
 
 // TODO: starting using dns.Changes to bundle up multiple changes into
@@ -15,14 +16,16 @@ import (
 // methods for fetching existing DNS entries, adding new entries, or
 // deleting old entries.
 type CloudDNS struct {
+	ctx  context.Context
 	rrss *dns.ResourceRecordSetsService
 }
 
-// NewCloudDNS creates a new CloudDNS.
-func NewCloudDNS(ctx context.Context, cz *ConfigZone) (*CloudDNS, error) {
-	cd := &CloudDNS{}
+// NewCloudDNS creates a new CloudDNS.  Any opts are passed to the
+// underlying Google API client.
+func NewCloudDNS(ctx context.Context, cz *ConfigZone, opts ...option.ClientOption) (*CloudDNS, error) {
+	cd := &CloudDNS{ctx: ctx}
 
-	dnsService, err := dns.NewService(ctx)
+	dnsService, err := dns.NewService(ctx, opts...)
 	if err != nil {
 		return nil, fmt.Errorf("Unable to connect to DNS: %v", err)
 	}
@@ -42,20 +45,20 @@ func (cd *CloudDNS) ImportZone(cfg *ConfigZone) (*Zone, error) {
 		Records:       make(map[string][]*Record),
 	}
 
-	call := cd.rrss.List(zone.Project, cfg.ZoneName)
-	rrs, err := call.Do()
+	// Cloud DNS returns at most 1000 record sets per page.
+	err := cd.rrss.List(zone.Project, cfg.ZoneName).Pages(cd.ctx, func(page *dns.ResourceRecordSetsListResponse) error {
+		for _, r := range page.Rrsets {
+			zone.AddRecord(&Record{
+				Name:    r.Name,
+				Type:    r.Type,
+				TTL:     r.Ttl,
+				Rrdatas: r.Rrdatas,
+			})
+		}
+		return nil
+	})
 	if err != nil {
 		return nil, fmt.Errorf("Unable to get zone: %v", err)
-	}
-
-	for _, r := range rrs.Rrsets {
-		rr := Record{
-			Name:    r.Name,
-			Type:    r.Type,
-			TTL:     r.Ttl,
-			Rrdatas: r.Rrdatas,
-		}
-		zone.AddRecord(&rr)
 	}
 
 	return zone, nil
