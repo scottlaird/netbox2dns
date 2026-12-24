@@ -47,7 +47,7 @@ func (z *Zones) AddRecord(r *Record) error {
 			return nil
 		}
 	}
-	return fmt.Errorf("Can't find zone matching record %q in %v", r.Name, z.sortedZones)
+	return fmt.Errorf("can't find zone matching record %q in %v", r.Name, z.sortedZones)
 }
 
 // AddZone adds a new Zone to Zones.
@@ -278,7 +278,7 @@ func (z *Zones) AddAddrs(addrs netbox.IPAddrs) error {
 
 			err := z.AddRecord(&forward)
 			if err != nil {
-				return fmt.Errorf("Unable to add forward record for %q: %v", addr.DNSName, err)
+				return fmt.Errorf("unable to add forward record for %q: %v", addr.DNSName, err)
 			}
 			err = z.AddRecord(&reverse)
 			if err != nil {
