@@ -12,7 +12,7 @@ import (
 
 // DNSProvider is an interface to a DNS provider backend, such a CloudDNS or ZoneFile.
 type DNSProvider interface {
-	ImportZone(cz *ConfigZone) (*Zone, error)
+	ImportZone(ctx context.Context, cz *ConfigZone) (*Zone, error)
 	WriteRecord(cz *ConfigZone, r *Record) error
 	RemoveRecord(cz *ConfigZone, r *Record) error
 	Save(cz *ConfigZone) error
@@ -40,7 +40,7 @@ func ImportZones(ctx context.Context, cfg *Config) (*Zones, error) {
 		if err != nil {
 			return nil, fmt.Errorf("Unable to get provider for zone %q: %v", cz.Name, err)
 		}
-		zone, err := provider.ImportZone(cz)
+		zone, err := provider.ImportZone(ctx, cz)
 		if err != nil {
 			return nil, fmt.Errorf("Unable to get import zone: %v", err)
 		}
